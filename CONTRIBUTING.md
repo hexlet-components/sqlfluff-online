@@ -1,33 +1,30 @@
 # Contributing
 
-:wave: Hiya! We're glad you clicked your way over.
-
-The best way to surface an bug or feature is via GitHub issues. You can even just complain, we'd love to hear it.
-
-You can also submit a PR if you'd like! If viable, your submission should include unit tests (and, um, pass them). All python code should be [black (19.10b0)](https://github.com/psf/black) formatted.
+The best way to surface a bug or feature is via GitHub issues. You can also submit a PR. If viable, your submission should include unit tests and pass them. Python code is checked and formatted with [Ruff](https://docs.astral.sh/ruff/).
 
 ## Developer Setup
 
-Set up a python (3.10) environment however you'd like. Install the developer requires to your python environment:
+Dependencies and the Python version are managed by [uv](https://docs.astral.sh/uv/). The version comes from `.python-version`.
 
 ```sh
-pip install -r requirements-dev.txt
+uv sync
+mise run setup
 ```
 
-Run the app locally and start breaking things:
+Run the app locally:
 
 ```sh
-flask run
+uv run flask run
 ```
 
-Then hit up [localhost:5000](http://127.0.0.1:5000/) to check out what you've ruined. You can run the full lint and test suite locally via `tox`
+Then open [localhost:5000](http://127.0.0.1:5000/).
+
+Run the linter and the test suite (coverage must stay at 100%):
 
 ```sh
-pip install tox
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest
 ```
 
-And finally:
-
-```sh
-tox
-```
+`mise run check` runs the repository checks the same way CI does.

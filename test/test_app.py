@@ -3,8 +3,15 @@
 import app
 import pytest
 from app.routes import sql_encode
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 from unittest.mock import patch
+
+
+def find_tag(parent: Tag, selector: str) -> Tag:
+    """Find a tag by CSS selector and fail the test if it is missing."""
+    tag = parent.select_one(selector)
+    assert isinstance(tag, Tag)
+    return tag
 
 
 @pytest.fixture
@@ -51,11 +58,8 @@ def test_results_no_errors(client, dialect):
     assert "select * from table" in html
 
     # Test that the dialect is correctly selected in the results page.
-    selected_dialect = (
-        BeautifulSoup(html, "html.parser")
-        .find("select", {"id": "sql_dialect"})
-        .find("option", {"selected": "selected"})
-    )
+    select = find_tag(BeautifulSoup(html, "html.parser"), "select#sql_dialect")
+    selected_dialect = find_tag(select, 'option[selected="selected"]')
     assert selected_dialect.text.strip() == "apache spark sql"
 
 
@@ -81,9 +85,9 @@ def test_carriage_return_sql(client):
 
     html = rv.data.decode().lower()
     soup = BeautifulSoup(html, "html.parser")
-    user_sql = soup.find("textarea", {"id": "user_sql"}).text
-    fixed_sql = soup.find("textarea", {"id": "fixedsql"}).text
-    table_of_errors = soup.find("table", {"id": "table_of_errors"}).text
+    user_sql = find_tag(soup, "textarea#user_sql").text
+    fixed_sql = find_tag(soup, "textarea#fixedsql").text
+    table_of_errors = find_tag(soup, "table#table_of_errors").text
 
     # we should get an extra z in there if the carriage returns are not well handled.
     assert fixed_sql.count("z") == 1
@@ -102,9 +106,10 @@ def test_newlines_in_error(client):
     table_of_errors = str(soup.find("table", {"id": "table_of_errors"}))
     # Note we want HTML in above so use str() not .text()
 
-    # Check that we have the error with new lines, wrapped in a <pre>:
+    # Check that we have the error with new lines, wrapped in a <pre>.
+    # sqlfluff 4.6 appends "Expected: ..." details, so match the prefix only:
     assert (
-        str.lower("<pre>Line 3, Position 1: Found unparsable section: 'AAAAAA'</pre>")
+        str.lower("<pre>Line 3, Position 1: Found unparsable section: 'AAAAAA'")
         in table_of_errors
     )
 
@@ -127,6 +132,6 @@ def test_security_headers(client):
     """Test flask-talisman is setting the security headers"""
     rv = client.get("/")
     assert (
-        rv.headers["Content-Security-Policy"] != None
+        rv.headers["Content-Security-Policy"] is not None
         and rv.headers["X-Content-Type-Options"] == "nosniff"
     )

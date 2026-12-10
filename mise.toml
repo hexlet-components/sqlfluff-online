@@ -2,18 +2,22 @@
 betterleaks = "latest"
 hadolint = "latest"
 hk = "2"
-jactionlint = "latest"
+jactionlint = { version = "latest", workflow = "release.yaml" }
 lychee = "latest"
 node = "26"
 "npm:@commitlint/cli" = "latest"
 "npm:@commitlint/config-conventional" = "latest"
+osv-scanner = "latest"
 pkl = "latest"
+ruff = "latest"
 rumdl = "latest"
+ty = "latest"
 typos = "latest"
+uv = "latest"
 
 [tasks.setup]
 description = "Поставить зависимости и git-хуки"
-run = ["hk install"]
+run = ["uv sync", "hk install"]
 
 [tasks.check]
 description = "Все проверки, тот же набор, что гоняет CI"
